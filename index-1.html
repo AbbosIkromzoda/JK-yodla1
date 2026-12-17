@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JK Yodlash 2</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b2a5b">
+<style>
+:root{--n:#0b2a5b;--n2:#16408a;--bg:#f3f6fb;--c:#fff;--t:#16213a;--m:#5d6b86;--ok:#1b8a4b;--no:#c0392b;--b:#d8e0ee}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:72px}
+header{background:var(--n);color:#fff;padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));font-weight:700;font-size:18px}
+main{padding:14px;max-width:680px;margin:auto}
+.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:14px;margin-bottom:12px}
+h3{margin:0 0 8px;color:var(--n)}
+button{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--n);color:#fff;cursor:pointer;margin:4px 4px 4px 0}
+button.s{background:#e6ecf7;color:var(--n)}button.ok{background:var(--ok)}button.no{background:var(--no)}
+button.opt{display:block;width:100%;text-align:left;background:#fff;color:var(--t);border:1px solid var(--b)}
+button.opt.r{background:#dff3e6;border-color:var(--ok)}button.opt.w{background:#fbe3e0;border-color:var(--no)}
+input,textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--b);border-radius:10px;margin:4px 0 8px;background:#fff}
+textarea{min-height:90px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--b);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;margin:0;border-radius:0;background:#fff;color:var(--m);font-size:13px}nav button.a{color:var(--n);font-weight:700;border-top:3px solid var(--n)}
+.txt{white-space:pre-wrap;background:#f7f9fd;border-left:4px solid var(--n);padding:10px;border-radius:6px}
+.sm{color:var(--m);font-size:14px}.bar{height:8px;background:#e3e9f4;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--n2)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:9px;background:#e6ecf7;color:var(--n)}.tag.g{background:#dff3e6;color:var(--ok)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.big{font-size:28px;font-weight:700;color:var(--n)}
+</style></head><body>
+<header>⚖️ JK Yodlash 2 — O‘zR Jinoyat kodeksi</header>
+<main id="v"></main>
+<nav id="nv"></nav>
+<script>
+const SEED=[
+{id:1,num:"1",name:"Jinoyat qonunchiligining vazifalari",text:"O‘zbekiston Respublikasi Jinoyat kodeksining vazifalari shaxsni, jamiyat va davlat manfaatlarini jinoiy tajovuzlardan himoya qilish, tinchlik va insoniyat xavfsizligini ta’minlash, shuningdek jinoyatlarning oldini olishdan iborat.",sanc:""},
+{id:2,num:"15",name:"Jinoyatlarning kategoriyalari",text:"Sodir etilgan jinoyatning xususiyati va ijtimoiy xavflilik darajasiga qarab jinoyatlar ijtimoiy xavfi katta bo‘lmagan jinoyatlar, unchalik og‘ir bo‘lmagan jinoyatlar, og‘ir jinoyatlar va o‘ta og‘ir jinoyatlarga bo‘linadi.",sanc:""},
+{id:3,num:"97",name:"Og‘irlashtiruvchi holatlarda qasddan odam o‘ldirish",text:"Ikki yoki undan ortiq shaxsni, vaziyatga ko‘ra yordamsiz holatda bo‘lgan shaxsni, xizmat yoki fuqarolik burchini bajarishi munosabati bilan, ayovsiz usulda yoki tama niyatida qasddan o‘ldirish.",sanc:"o‘n besh yildan yigirma yilgacha yoki umrbod ozodlikdan mahrum qilish"},
+{id:4,num:"164",name:"Bosqinchilik",text:"Boshqa birovning mulkini talon-taroj qilish maqsadida hayot yoki sog‘liq uchun xavfli bo‘lgan zo‘rlik ishlatgan yoxud shunday zo‘rlik ishlatish bilan qo‘rqitgan holda hujum qilish.",sanc:"besh yildan sakkiz yilgacha ozodlikdan mahrum qilish"},
+{id:5,num:"169",name:"O‘g‘rilik",text:"Boshqa birovning mulkini yashirin ravishda o‘g‘irlash.",sanc:"eng kam oylik ish haqining ma’lum miqdorida jarima yoki axloq tuzatish ishlari yoxud ozodlikdan mahrum qilish"}];
+const K='jk2_v1';let D;
+try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!D||!D.arts)D={arts:SEED,prog:{},stats:{}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+const $=s=>document.querySelector(s),today=()=>new Date().toISOString().slice(0,10);
+const sh=a=>[...a].sort(()=>Math.random()-.5),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=t=>t.toLowerCase().replace(/[ʻʼ’‘`]/g,"'").replace(/[^\p{L}\p{N}' ]/g,' ').split(/\s+/).filter(Boolean);
+function sim(a,b){a=norm(a);b=norm(b);if(!b.length)return 0;const d=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=a[i-1]==b[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);
+return Math.round(d[a.length][b.length]/b.length*100)}
+function st(){return D.stats[today()]||(D.stats[today()]={m:0,c:0,t:0})}
+let tab='home',S=null;
+function nav(){const T=[['home','🏠','Bosh'],['list','📚','Moddalar'],['add','➕','Qo‘shish'],['set','💾','Zaxira']];
+$('#nv').innerHTML=T.map(t=>`<button class="${tab==t[0]?'a':''}" onclick="go('${t[0]}')">${t[1]}<br>${t[2]}</button>`).join('')}
+function go(t){tab=t;S=null;render()}
+function render(){nav();({home,list,add,set}[tab]||home)()}
+let R='w';
+function sumKey(p){let m=0,c=0,t=0;for(const k in D.stats)if(k.startsWith(p)){m+=D.stats[k].m;c+=D.stats[k].c;t+=D.stats[k].t}return{m,c,t}}
+function bks(){const o=[];if(R=='y'){for(let i=11;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const m=d.getMonth()+1;o.push([String(m),sumKey(d.getFullYear()+'-'+String(m).padStart(2,'0'))])}}
+else{const n=R=='w'?7:30;for(let i=n-1;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);o.push([d.slice(8)+'.'+d.slice(5,7),D.stats[d]||{m:0,c:0,t:0}])}}return o}
+function setR(r){R=r;home()}
+function chart(){const B=bks(),n=B.length,mx=Math.max(3,...B.map(x=>x[1].m)),W=320,H=150,step=290/n,bw=step*.7;let s='',pts=[],tm=0,tc=0,tt=0;
+B.forEach((x,i)=>{const cx=15+i*step,h=x[1].m/mx*100;tm+=x[1].m;tc+=x[1].c;tt+=x[1].t;
+s+=`<rect x="${cx}" y="${120-h}" width="${bw}" height="${h}" rx="2" fill="#16408a"/>`;
+if(n<=12||i%5==0||i==n-1)s+=`<text x="${cx+bw/2}" y="136" font-size="9" text-anchor="middle" fill="#5d6b86">${x[0]}</text>`;
+if(x[1].t)pts.push([cx+bw/2,120-x[1].c/x[1].t*100,Math.round(x[1].c/x[1].t*100)])});
+if(pts.length)s+=`<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="#e08a00" stroke-width="2"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#e08a00"/>${n<=12?`<text x="${p[0]}" y="${p[1]-7}" font-size="9" text-anchor="middle" fill="#e08a00">${p[2]}%</text>`:''}`).join('');
+const bt=(k,l)=>`<button class="${R==k?'':'s'}" onclick="setR('${k}')">${l}</button>`;
+return `<div>${bt('w','Haftalik')}${bt('m','Oylik')}${bt('y','Yillik')}</div><svg viewBox="0 0 ${W} ${H}" width="100%">${s}</svg><div class="sm">🟦 yodlangan moddalar &nbsp; 🟧 to‘g‘ri javoblar %</div><div class="sm">Davr bo‘yicha: <b>${tm}</b> modda, <b>${tt?Math.round(tc/tt*100):0}%</b> to‘g‘ri javob</div>`}
+function home(){const n=D.arts.length,k=D.arts.filter(a=>D.prog[a.id]).length,t=st();
+$('#v').innerHTML=`<div class="card"><h3>Bugun</h3><div class="row"><div><div class="big">${t.m}</div><div class="sm">modda</div></div><div><div class="big">${t.t?Math.round(t.c/t.t*100):0}%</div><div class="sm">to‘g‘ri javob</div></div><div><div class="big">${k}/${n}</div><div class="sm">jami yodlangan</div></div></div>
+<div class="bar" style="margin-top:10px"><i style="width:${n?k/n*100:0}%"></i></div></div>
+<div class="card"><h3>Faollik dinamikasi</h3>${chart()}</div>
+<button onclick="next()" style="width:100%">▶ Yodlashni boshlash</button>`}
+function next(){const a=D.arts.filter(x=>!D.prog[x.id])[0]||D.arts[Math.floor(Math.random()*D.arts.length)];if(a)start(a.id)}
+function list(){$('#v').innerHTML=D.arts.map(a=>`<div class="card"><div class="row"><b>${esc(a.num)}-modda</b>${D.prog[a.id]?'<span class="tag g">yodlangan</span>':''}${a.sanc?'':'<span class="tag">sanksiyasiz</span>'}</div><div>${esc(a.name)}</div>
+<button onclick="start(${a.id})">Yodlash</button><button class="s" onclick="del(${a.id})">O‘chirish</button></div>`).join('')||'<div class="card">Moddalar yo‘q.</div>'}
+function del(id){if(confirm('O‘chirilsinmi?')){D.arts=D.arts.filter(a=>a.id!=id);delete D.prog[id];save();list()}}
+function add(){$('#v').innerHTML=`<div class="card"><h3>Yangi modda</h3><input id="n1" placeholder="Modda raqami (masalan: 168)"><input id="n2" placeholder="Modda nomi"><textarea id="n3" placeholder="Dispozitsiya (matni)"></textarea><textarea id="n4" placeholder="Sanksiya (umumiy qism bo‘lsa bo‘sh qoldiring)"></textarea><button onclick="addSave()">Saqlash</button></div>`}
+function addSave(){const num=$('#n1').value.trim(),name=$('#n2').value.trim(),text=$('#n3').value.trim();if(!num||!name||!text)return alert('Raqam, nom va matn majburiy');
+D.arts.push({id:Date.now(),num,name,text,sanc:$('#n4').value.trim()});save();go('list')}
+function set(){$('#v').innerHTML=`<div class="card"><h3>Zaxira nusxa</h3><button onclick="exp()">⬇ Export JSON</button><input type="file" id="f" accept=".json" onchange="imp(this)"><div class="sm">Import mavjud ma’lumotlar o‘rniga yoziladi.</div></div>
+<div class="card"><h3>Ogohlantirish</h3><div class="sm">Namuna moddalar matni qisqartirilgan va sanksiyalar o‘zgargan bo‘lishi mumkin. Yodlashdan oldin lex.uz dagi amaldagi tahrir bilan solishtiring, kerak bo‘lsa "Moddalar" bo‘limida tahrirlab qayta qo‘shing.</div></div>`}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='jk-zaxira-'+today()+'.json';a.click()}
+function imp(i){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.arts)throw 0;D=x;save();alert('Tiklandi');go('home')}catch(e){alert('Fayl noto‘g‘ri')}};r.readAsText(i.files[0])}
+/* ---- Yodlash ---- */
+function start(id){const a=D.arts.find(x=>x.id==id);S={a,stage:1,rec:null,q:[],qi:0};s1()}
+function s1(){const a=S.a;$('#v').innerHTML=`<div class="card"><span class="tag">1-bosqich: o‘qish</span><h3>${esc(a.num)}-modda. ${esc(a.name)}</h3><div class="txt">${esc(a.text)}</div><p class="sm">Yaxshilab o‘qing, so‘ng matnni yashiring.</p><button onclick="s1b()">Yashirish va aytish</button></div>`}
+function s1b(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#v').innerHTML=`<div class="card"><span class="tag">1-bosqich: aytib berish</span><h3>${esc(S.a.num)}-modda. ${esc(S.a.name)}</h3><p class="sm">Matnni yoddan ayting yoki yozing.</p>${SR?'<button id="mic" onclick="mic()">🎤 Gapirish</button>':'<div class="sm">Ovozli tanish mavjud emas (oflayn bo‘lishi mumkin) — yozing.</div>'}<textarea id="ans" placeholder="Matn shu yerda..."></textarea><button onclick="chk()">Tekshirish</button><button class="s" onclick="s1()">Qayta o‘qish</button><button class="s" onclick="self()">Yodladim</button><div id="res"></div></div>`}
+let rc;function mic(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(rc){rc.stop();rc=null;$('#mic').textContent='🎤 Gapirish';return}
+rc=new SR();rc.lang='uz-UZ';rc.continuous=true;rc.interimResults=true;const base=$('#ans').value;
+rc.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript+' ';$('#ans').value=(base+' '+t).trim()};rc.onerror=()=>{rc=null;$('#mic').textContent='🎤 Gapirish'};rc.onend=()=>{rc=null;const m=$('#mic');if(m)m.textContent='🎤 Gapirish'};
+rc.start();$('#mic').textContent='⏹ To‘xtatish'}
+function chk(){if(rc){rc.stop();rc=null}const p=sim($('#ans').value,S.a.text);
+$('#res').innerHTML=`<p><b class="${p>=70?'':''}" style="color:${p>=70?'var(--ok)':'var(--no)'}">To‘g‘ri: ${p}%</b></p>${p>=70?'<button class="ok" onclick="s2()">Keyingi bosqich →</button>':'<div class="sm">70% va undan yuqori kerak. Qayta urining.</div>'}`}
+function self(){s2()}
+function mkQ(){const a=S.a,all=D.arts,q=[];
+const oth=sh(all.filter(x=>x.id!=a.id)).slice(0,3);
+if(oth.length)q.push({p:'Quyidagi matn qaysi moddaga tegishli?<div class="txt">'+esc(a.text.slice(0,160))+'…</div>',o:sh([a.name,...oth.map(x=>x.name)]),c:a.name});
+const pool=[...new Set(all.flatMap(x=>x.text.split(/\s+/)).map(w=>w.replace(/[.,;:]/g,'')).filter(w=>w.length>=6))];
+const ws=[...new Set(a.text.split(/\s+/).map(w=>w.replace(/[.,;:]/g,'')).filter(w=>w.length>=6))];
+sh(ws).slice(0,2).forEach(w=>{const d=sh(pool.filter(x=>x!=w)).slice(0,3);if(d.length<2)return;
+q.push({p:'Bo‘sh joyni to‘ldiring:<div class="txt">'+esc(a.text.replace(w,'_____'))+'</div>',o:sh([w,...d]),c:w})});
+return q}
+function s2(){S.stage=2;S.q=mkQ();S.qi=0;S.ph='Mazmunni tekshirish';ask()}
+function ask(){if(S.qi>=S.q.length)return s3();const q=S.q[S.qi];
+$('#v').innerHTML=`<div class="card"><span class="tag">${S.stage}-bosqich: ${S.ph} (${S.qi+1}/${S.q.length})</span><h3>${esc(S.a.num)}-modda</h3><div>${q.p}</div>${q.o.map((o,i)=>`<button class="opt" onclick="pick(${i})">${esc(o)}</button>`).join('')}</div>`}
+function pick(i){const q=S.q[S.qi],ok=q.o[i]==q.c,t=st();t.t++;if(ok)t.c++;save();
+document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.o[j]==q.c)b.classList.add('r');else if(j==i)b.classList.add('w')});
+const c=$('.card');c.insertAdjacentHTML('beforeend',`<p><b style="color:${ok?'var(--ok)':'var(--no)'}">${ok?'To‘g‘ri!':'Noto‘g‘ri'}</b></p><button onclick="S.qi++;ask()">Davom →</button>`)}
+function s3(){if(S.stage==3||!S.a.sanc)return fin();S.stage=3;S.ph='Sanksiya';
+const gen=['uch yildan besh yilgacha ozodlikdan mahrum qilish','ikki yilgacha axloq tuzatish ishlari','eng kam oylik ish haqining ellik baravarigacha jarima','sakkiz yildan o‘n yilgacha ozodlikdan mahrum qilish','uch yilgacha ozodlikni cheklash'];
+let d=D.arts.filter(x=>x.id!=S.a.id&&x.sanc&&x.sanc!=S.a.sanc).map(x=>x.sanc);d=sh([...new Set([...d,...gen])]).filter(x=>x!=S.a.sanc).slice(0,3);
+S.q=[{p:'<b>'+esc(S.a.num)+'-modda ('+esc(S.a.name)+')</b> sanksiyasi qanday?',o:sh([S.a.sanc,...d]),c:S.a.sanc}];S.qi=0;ask()}
+function fin(){const t=st();if(!D.prog[S.a.id])t.m++;D.prog[S.a.id]={d:today()};save();
+$('#v').innerHTML=`<div class="card"><h3>✅ ${esc(S.a.num)}-modda yodlandi!</h3>${S.a.sanc?'':'<div class="sm">Sanksiya bosqichi o‘tkazib yuborildi (umumiy qism).</div>'}<button onclick="next()">Keyingi modda</button><button class="s" onclick="go('home')">Bosh sahifa</button></div>`}
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
